@@ -1,35 +1,11 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"os"
-	"strings"
-	"time"
 )
-
-type CheckRequest struct {
-	Token string `json:"token"`
-}
-
-type JNTResponse struct {
-	Code int    `json:"code"`
-	Msg  string `json:"msg"`
-	Data bool   `json:"data"`
-	Succ bool   `json:"succ"`
-	Fail bool   `json:"fail"`
-}
-
-type APIResponse struct {
-	Valid       bool         `json:"valid"`
-	Message     string       `json:"message"`
-	HTTPStatus  string       `json:"http_status"`
-	RawResponse string       `json:"raw_response"`
-	Parsed      *JNTResponse `json:"parsed,omitempty"`
-}
 
 const htmlPage = `<!DOCTYPE html>
 <html lang="id">
@@ -59,11 +35,11 @@ const htmlPage = `<!DOCTYPE html>
 <body>
   <div class="card">
     <h2>J&T AuthToken Checker</h2>
-    <p class="sub">Validasi keaktifan authtoken (32 karakter) ke gateway JMS.</p>
+    <p class="sub">Validasi langsung dari browser menggunakan IP koneksi Anda.</p>
     <div class="input-group">
       <input type="text" id="tokenInput" maxlength="32" placeholder="Masukkan 32 karakter authtoken..." autocomplete="off" />
       <div class="meta">
-        <span>Endpoint: /authn/checkToken</span>
+        <span>Direct Browser Check</span>
         <span id="charCount">0 / 32</span>
       </div>
     </div>
@@ -99,21 +75,32 @@ const htmlPage = `<!DOCTYPE html>
       resultBox.className = 'result';
 
       try {
-        const res = await fetch('/api/check', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token })
+        const res = await fetch('https://jmsgw.jntexpress.id/authn/checkToken', {
+          method: 'GET',
+          headers: {
+            'accept': 'application/json, text/plain, */*',
+            'authtoken': token,
+            'lang': 'ID',
+            'langtype': 'ID',
+            'routename': 'checkToken',
+            'timezone': 'GMT+0700'
+          }
         });
-        const data = await res.json();
 
-        resultBox.className = 'result ' + (data.valid ? 'valid' : 'invalid');
+        const rawText = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch (_) {}
+
+        const isValid = data && data.code === 1 && data.succ === true && data.data === true && !data.fail;
+        resultBox.className = 'result ' + (isValid ? 'valid' : 'invalid');
         resultBox.innerHTML =
-          '<div><strong>' + (data.valid ? 'VALID (Aktif)' : 'INVALID / EXPIRED') + '</strong> — ' + escapeHtml(data.message) + '</div>' +
-          '<div style="margin-top:4px;font-size:0.75rem;opacity:0.85;">HTTP Status: ' + escapeHtml(data.http_status || '-') + '</div>' +
-          (data.raw_response ? '<pre>' + escapeHtml(data.raw_response) + '</pre>' : '');
+          '<div><strong>' + (isValid ? 'VALID (Aktif)' : 'INVALID / DIBLOKIR') + '</strong> — ' +
+          escapeHtml(data ? data.msg : 'Respons bukan JSON valid') + '</div>' +
+          '<div style="margin-top:4px;font-size:0.75rem;opacity:0.85;">HTTP Status: ' + res.status + '</div>' +
+          '<pre>' + escapeHtml(rawText) + '</pre>';
       } catch (err) {
         resultBox.className = 'result invalid';
-        resultBox.innerHTML = '<strong>Error Jaringan:</strong> ' + escapeHtml(err.message);
+        resultBox.innerHTML = '<strong>Gagal / Terblokir CORS Browser:</strong> ' + escapeHtml(err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Cek AuthToken';
@@ -137,117 +124,11 @@ func main() {
 		fmt.Fprint(w, htmlPage)
 	})
 
-	http.HandleFunc("/api/check", handleCheckToken)
-
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
 	log.Printf("Server berjalan di port %s...\n", port)
-	if err := http.ListenAndServe(":"+port, nil); err != nil {
-		log.Fatal(err)
-	}
-}
-
-func handleCheckToken(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-
-	if r.Method != http.MethodPost {
-		w.WriteHeader(http.StatusMethodNotAllowed)
-		json.NewEncoder(w).Encode(APIResponse{Valid: false, Message: "Method tidak diizinkan"})
-		return
-	}
-
-	var reqData CheckRequest
-	if err := json.NewDecoder(r.Body).Decode(&reqData); err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(APIResponse{Valid: false, Message: "Payload JSON tidak valid"})
-		return
-	}
-
-	token := strings.TrimSpace(reqData.Token)
-	if len(token) != 32 {
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(APIResponse{
-			Valid:   false,
-			Message: fmt.Sprintf("Panjang token harus 32 karakter (terbaca %d)", len(token)),
-		})
-		return
-	}
-
-	result := queryJNTCheckToken(token)
-	json.NewEncoder(w).Encode(result)
-}
-
-func queryJNTCheckToken(token string) APIResponse {
-	url := "https://jmsgw.jntexpress.id/authn/checkToken"
-	req, err := http.NewRequest(http.MethodGet, url, nil)
-	if err != nil {
-		return APIResponse{Valid: false, Message: "Gagal membuat request: " + err.Error()}
-	}
-
-	headers := map[string]string{
-		"accept":             "application/json, text/plain, */*",
-		"accept-language":    "en-US,en;q=0.9,id;q=0.8",
-		"authtoken":          token,
-		"cache-control":      "max-age=2, must-revalidate",
-		"content-type":       "application/json;charset=utf-8",
-		"lang":               "ID",
-		"langtype":           "ID",
-		"origin":             "https://jms.jntexpress.id",
-		"referer":            "https://jms.jntexpress.id/",
-		"routename":          "checkToken",
-		"sec-ch-ua":          `"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"`,
-		"sec-ch-ua-mobile":   "?0",
-		"sec-ch-ua-platform": `"Windows"`,
-		"sec-fetch-dest":     "empty",
-		"sec-fetch-mode":     "cors",
-		"sec-fetch-site":     "same-site",
-		"timezone":           "GMT+0700",
-		"user-agent":         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
-	}
-
-	for k, v := range headers {
-		req.Header.Set(k, v)
-	}
-
-	client := &http.Client{Timeout: 15 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return APIResponse{Valid: false, Message: "Gagal terhubung ke server J&T: " + err.Error()}
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return APIResponse{Valid: false, HTTPStatus: resp.Status, Message: "Gagal membaca respons"}
-	}
-
-	raw := string(body)
-	var parsed JNTResponse
-	if err := json.Unmarshal(body, &parsed); err != nil {
-		return APIResponse{
-			Valid:       false,
-			HTTPStatus:  resp.Status,
-			Message:     "Respons bukan format JSON yang dikenali",
-			RawResponse: raw,
-		}
-	}
-
-	isValid := parsed.Code == 1 && parsed.Succ && parsed.Data && !parsed.Fail
-	msg := parsed.Msg
-	if isValid {
-		msg = "Token aktif (" + parsed.Msg + ")"
-	} else if msg == "" {
-		msg = "Token tidak valid atau sudah kadaluarsa"
-	}
-
-	return APIResponse{
-		Valid:       isValid,
-		Message:     msg,
-		HTTPStatus:  resp.Status,
-		RawResponse: raw,
-		Parsed:      &parsed,
-	}
+	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
