@@ -9,7 +9,7 @@ import (
 )
 
 // Ubah versi / timestamp di bawah ini setiap kali update kode
-const appVersion = "v2.0.1 — 2026-12-27 12:55 WIB"
+const appVersion = "v3.0.0 — 2026-12-27 13:05 WIB"
 
 const htmlPage = `<!DOCTYPE html>
 <html lang="id">
@@ -18,214 +18,368 @@ const htmlPage = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>J&T Gateway Portal</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
-    .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 16px; }
-    .card { background: #1e293b; padding: 20px 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.35); border: 1px solid #334155; }
-    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    h1 { margin: 0; font-size: 1.25rem; color: #f1f5f9; }
-    h2 { margin: 0 0 6px; font-size: 1.05rem; color: #f1f5f9; }
-    p.sub { margin: 0 0 16px; font-size: 0.85rem; color: #94a3b8; }
-    .badge { background: #0f172a; border: 1px solid #334155; color: #38bdf8; font-family: monospace; font-size: 0.72rem; padding: 4px 8px; border-radius: 6px; }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; font-family: monospace; }
-    .status-pill.ok { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; }
-    .status-pill.lock { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; }
-    .status-pill.wait { background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; color: #fcd34d; }
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-dark: #0f172a;
+      --jnt-red: #dc2626;
+      --jnt-red-dark: #b91c1c;
+      --jnt-red-soft: #fef2f2;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --blue-link: #2563eb;
+      --green-ok: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-app); color: var(--text-main); margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input, textarea, select { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-family: monospace; font-size: 0.9rem; }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: #ef4444; }
-    textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
-    .meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8; margin-top: 6px; }
+    /* Top Navbar */
+    .navbar { background: var(--bg-dark); color: #f8fafc; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 3px solid var(--jnt-red); position: sticky; top: 0; z-index: 50; }
+    .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--jnt-red); display: inline-block; }
+    .nav-menu { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-item { background: transparent; border: 1px solid transparent; color: #cbd5e1; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item.active { background: var(--jnt-red); color: #fff; }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill { font-family: monospace; font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .pill.ok { background: rgba(22, 163, 74, 0.2); color: #86efac; border: 1px solid #16a34a; }
+    .pill.lock { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid #dc2626; }
+    .pill.wait { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+    .ver-tag { font-family: monospace; font-size: 0.7rem; color: #94a3b8; background: #1e293b; padding: 4px 8px; border-radius: 4px; }
 
-    button { padding: 10px 16px; border: none; border-radius: 8px; background: #ef4444; color: #fff; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: 0.15s; }
-    button:hover { background: #dc2626; }
-    button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
-    button.btn-secondary { background: #334155; color: #e2e8f0; }
-    button.btn-secondary:hover { background: #475569; }
-    button.btn-outline { background: transparent; border: 1px solid #ef4444; color: #fca5a5; }
-    button.btn-outline:hover { background: rgba(239, 68, 68, 0.15); }
-    button.btn-sm { padding: 6px 10px; font-size: 0.75rem; }
+    /* Buttons */
+    button { cursor: pointer; border-radius: 6px; font-weight: 600; font-size: 0.82rem; transition: 0.15s; border: 1px solid transparent; }
+    .btn-red { background: var(--jnt-red); color: #fff; padding: 8px 14px; }
+    .btn-red:hover { background: var(--jnt-red-dark); }
+    .btn-red:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-light { background: #fff; color: var(--text-main); border-color: #cbd5e1; padding: 7px 12px; }
+    .btn-light:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-dark-sm { background: #1e293b; color: #e2e8f0; border-color: #334155; padding: 5px 10px; font-size: 0.75rem; }
+    .btn-dark-sm:hover { background: #334155; }
+    .btn-danger-sm { background: transparent; color: #fca5a5; border-color: #ef4444; padding: 5px 10px; font-size: 0.75rem; }
+    .btn-danger-sm:hover { background: rgba(239, 68, 68, 0.2); }
 
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 16px; }
-    .tab-btn { background: #0f172a; border: 1px solid #334155; color: #94a3b8; }
-    .tab-btn.active { background: #ef4444; border-color: #ef4444; color: #fff; }
-    .service-panel { display: none; }
-    .service-panel.active { display: block; }
-
-    .result { margin-top: 16px; padding: 14px; border-radius: 8px; display: none; font-size: 0.85rem; }
-    .result.valid { display: block; background: rgba(16, 185, 129, 0.12); border: 1px solid #10b981; color: #6ee7b7; }
-    .result.invalid { display: block; background: rgba(239, 68, 68, 0.12); border: 1px solid #ef4444; color: #fca5a5; }
-    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    pre { background: #0f172a; padding: 12px; border-radius: 6px; overflow-x: auto; color: #cbd5e1; font-size: 0.78rem; margin: 10px 0 0; white-space: pre-wrap; word-break: break-all; max-height: 360px; }
-
+    /* Main Container */
+    .main-wrap { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 16px; }
     .hidden { display: none !important; }
-    .footer { display: flex; justify-content: space-between; font-size: 0.72rem; color: #64748b; font-family: monospace; padding: 0 4px; }
+
+    /* Auth Gate */
+    .gate-box { max-width: 480px; margin: 40px auto; background: #fff; padding: 28px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+    .gate-box h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .gate-box p { margin: 0 0 16px; font-size: 0.86rem; color: var(--text-muted); }
+    .input-full { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: monospace; font-size: 0.92rem; }
+    .input-full:focus { outline: none; border-color: var(--jnt-red); }
+    .alert-err { margin-top: 14px; padding: 12px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.82rem; }
+
+    /* Portal Home Grid */
+    .portal-header { margin-bottom: 18px; }
+    .portal-header h2 { margin: 0 0 4px; font-size: 1.25rem; }
+    .portal-header p { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .portal-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .portal-card:hover { border-color: var(--jnt-red); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.06); }
+    .portal-card.soon { opacity: 0.65; }
+    .portal-card.soon:hover { border-color: var(--border); transform: none; box-shadow: none; }
+    .card-tag { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: var(--jnt-red-soft); color: var(--jnt-red); margin-bottom: 8px; }
+    .card-tag.gray { background: #f1f5f9; color: #64748b; }
+    .portal-card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .portal-card p { margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
+
+    /* JMS Tracking Split Layout */
+    .jms-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .jms-layout { grid-template-columns: 1fr; } }
+
+    .jms-sidebar { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .awb-textarea { width: 100%; height: 92px; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: monospace; font-size: 0.84rem; resize: vertical; }
+    .awb-textarea:focus { outline: none; border-color: var(--jnt-red); }
+    .side-hint { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
+    .awb-list { display: flex; flex-direction: column; gap: 6px; max-height: 440px; overflow-y: auto; margin-top: 4px; }
+    .awb-chip { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; font-family: monospace; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: 0.12s; }
+    .awb-chip:hover { border-color: var(--jnt-red); }
+    .awb-chip.active { background: var(--jnt-red); color: #fff; border-color: var(--jnt-red); }
+    .chip-icons { display: flex; gap: 6px; align-items: center; }
+    .chip-icon-btn { background: transparent; border: none; color: inherit; padding: 2px 4px; font-size: 0.8rem; opacity: 0.85; }
+    .chip-icon-btn:hover { opacity: 1; }
+
+    /* JMS Main Panel */
+    .jms-main { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .jms-topbar { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .awb-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .awb-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+    .status-tag { background: #fee2e2; color: #dc2626; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 4px; }
+    .status-tag.delivered { background: #dcfce7; color: #15803d; }
+
+    .jms-tabs { display: flex; gap: 20px; padding: 0 18px; border-bottom: 1px solid var(--border); background: #fcfcfd; overflow-x: auto; }
+    .jms-tab { padding: 11px 2px; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+    .jms-tab.active { color: var(--jnt-red); border-bottom-color: var(--jnt-red); }
+
+    /* Tracking Table & Timeline */
+    .table-wrap { width: 100%; overflow-x: auto; max-height: 540px; }
+    table.jms-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table.jms-table th { background: #f8fafc; color: #475569; font-weight: 600; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; white-space: nowrap; }
+    table.jms-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; line-height: 1.45; }
+    table.jms-table tr:nth-child(even) { background: #fafbfc; }
+    table.jms-table tr:hover { background: #f1f5f9; }
+
+    .col-no { width: 46px; color: var(--text-muted); text-align: center; }
+    .col-time { width: 145px; font-family: monospace; font-size: 0.79rem; color: #334155; }
+    .col-scan { width: 170px; position: relative; padding-left: 26px !important; font-weight: 600; }
+    .tl-line { position: absolute; left: 12px; top: 0; bottom: 0; width: 1.5px; background: #ef4444; }
+    .tl-dot { position: absolute; left: 8.5px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #ef4444; }
+    .tl-dot.ttd { background: #16a34a; box-shadow: 0 0 0 1px #16a34a; }
+    .scan-ttd-text { color: #16a34a; }
+
+    /* Highlight tokens in detail */
+    .hl-loc { color: #dc2626; font-weight: 600; }
+    .hl-code { color: #2563eb; font-weight: 500; }
+
+    /* Hover Tooltip for DP info */
+    .dp-wrap { position: relative; display: inline-block; }
+    .dp-tip { visibility: hidden; opacity: 0; position: absolute; bottom: 125%; left: 0; background: #111827; color: #f9fafb; padding: 8px 11px; border-radius: 6px; font-size: 0.75rem; line-height: 1.45; white-space: nowrap; z-index: 30; box-shadow: 0 6px 16px rgba(0,0,0,0.25); transition: opacity 0.15s; pointer-events: none; }
+    .dp-wrap:hover .dp-tip { visibility: visible; opacity: 1; }
+
+    /* Bottom Sub-Tabs */
+    .jms-subtabs { display: flex; gap: 18px; padding: 0 18px; border-top: 1px solid var(--border); background: #f8fafc; overflow-x: auto; }
+    .jms-subtab { padding: 10px 2px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); border-top: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+    .jms-subtab.active { color: var(--jnt-red); border-top-color: var(--jnt-red); }
+    .subtab-body { padding: 14px 18px; font-size: 0.82rem; color: var(--text-muted); background: #fff; border-top: 1px solid #f1f5f9; }
+
+    pre.raw-box { background: #0f172a; color: #cbd5e1; padding: 14px; margin: 0; font-family: monospace; font-size: 0.78rem; overflow-x: auto; max-height: 480px; white-space: pre-wrap; word-break: break-all; }
+    .empty-state { padding: 48px 20px; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <div class="header">
-        <div>
-          <h1>J&T Gateway Portal</h1>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="sessionBadge" class="status-pill wait">Memeriksa Sesi...</span>
-            <span id="activeTokenDisplay" style="font-family:monospace;font-size:0.78rem;color:#94a3b8;"></span>
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="brand" onclick="navigateTo('portal')">
+        <span class="brand-dot"></span>
+        <span>J&T Gateway Portal</span>
+      </div>
+      <nav id="mainNavMenu" class="nav-menu hidden">
+        <button class="nav-item active" data-view="portal" onclick="navigateTo('portal')">Beranda Portal</button>
+        <button class="nav-item" data-view="tracking" onclick="navigateTo('tracking')">Tracking Waybill</button>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <span id="sessionBadge" class="pill wait">Memeriksa Sesi...</span>
+      <span id="tokenShort" style="font-family:monospace;font-size:0.75rem;color:#94a3b8;"></span>
+      <div id="sessionBtns" class="hidden" style="display:flex;gap:6px;">
+        <button class="btn-dark-sm" onclick="verifyStoredToken()">Cek Token</button>
+        <button class="btn-danger-sm" onclick="revokeToken()">Revoke</button>
+      </div>
+      <span class="ver-tag">{{APP_VERSION}}</span>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- VIEW 0: AUTH GATE -->
+    <section id="view-gate" class="gate-box">
+      <h2>Autentikasi Gateway Diperlukan</h2>
+      <p>Masukkan 32 karakter <code>authtoken</code> aktif. Token tersimpan otomatis di browser Anda hingga invalid atau di-revoke.</p>
+      <input type="text" id="tokenInput" class="input-full" maxlength="32" placeholder="Masukkan 32 karakter authtoken..." autocomplete="off" />
+      <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#64748b;margin:6px 0 14px;">
+        <span>Endpoint: /authn/checkToken</span>
+        <span id="tokenCount">0 / 32</span>
+      </div>
+      <button id="saveTokenBtn" class="btn-red" style="width:100%;padding:11px;" onclick="submitNewToken()">Verifikasi & Masuk Portal</button>
+      <div id="gateAlert" class="alert-err hidden"></div>
+    </section>
+
+    <!-- VIEW 1: PORTAL HOME -->
+    <section id="view-portal" class="hidden">
+      <div class="portal-header">
+        <h2>Pilih Layanan Operasional</h2>
+        <p>Sesi <code>authtoken</code> aktif. Pilih modul layanan yang ingin dijalankan:</p>
+      </div>
+      <div class="portal-grid">
+        <div class="portal-card">
+          <div>
+            <span class="card-tag">AKTIF • POD TRACKING</span>
+            <h3>Tracking Waybill (keywordList)</h3>
+            <p>Lacak alur scan, waktu upload, DP scan, bagging, dan status TTD untuk satu atau banyak nomor AWB sekaligus.</p>
           </div>
+          <button class="btn-red" onclick="navigateTo('tracking')">Buka Tracking Waybill →</button>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
-          <span class="badge">{{APP_VERSION}}</span>
-          <div id="sessionActions" class="row hidden">
-            <button class="btn-secondary btn-sm" onclick="verifyStoredToken()">Cek Ulang</button>
-            <button class="btn-outline btn-sm" onclick="revokeToken()">Revoke Token</button>
+
+        <div class="portal-card soon">
+          <div>
+            <span class="card-tag gray">SLOT LAYANAN 2</span>
+            <h3>Detail Order (statusQuery)</h3>
+            <p>Siap ditambahkan untuk pengecekan detail order pelanggan dengan konfigurasi payload custom.</p>
           </div>
+          <button class="btn-light" disabled>Belum Dikonfigurasi</button>
+        </div>
+
+        <div class="portal-card soon">
+          <div>
+            <span class="card-tag gray">SLOT LAYANAN 3</span>
+            <h3>Layanan Custom Berikutnya</h3>
+            <p>Tambahkan modul endpoint baru dengan parameter dan tampilan tabel/JSON sesuai kebutuhan.</p>
+          </div>
+          <button class="btn-light" disabled>Belum Dikonfigurasi</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div id="authGateCard" class="card">
-      <h2>Autentikasi Diperlukan</h2>
-      <p class="sub">Masukkan 32 karakter <code>authtoken</code> aktif. Token akan disimpan otomatis di browser hingga invalid atau di-revoke.</p>
-      <div class="row" style="flex-direction:column;">
-        <input type="text" id="tokenInput" maxlength="32" placeholder="Masukkan 32 karakter authtoken..." autocomplete="off" />
-        <div class="meta">
-          <span>Endpoint: /authn/checkToken</span>
-          <span id="tokenCharCount">0 / 32</span>
-        </div>
-        <button id="saveTokenBtn" onclick="submitNewToken()" style="margin-top:6px;">Verifikasi & Simpan AuthToken</button>
-      </div>
-      <div id="authResultBox" class="result"></div>
-    </div>
-
-    <div id="workspaceCard" class="card hidden">
-      <div class="tabs" id="serviceTabs">
-        <button class="tab-btn active" data-target="srv-tracking" onclick="switchService(this)">1. Tracking Waybill</button>
-      </div>
-
-      <div id="srv-tracking" class="service-panel active">
-        <h2>Tracking Waybill (keywordList)</h2>
-        <p class="sub">Masukkan satu atau banyak nomor resi (pisahkan dengan baris baru, koma, atau spasi).</p>
-
-        <textarea id="waybillInput" placeholder="Contoh:&#10;JY2056098036&#10;JY2056098037"></textarea>
-        <div class="meta">
-          <span>Endpoint: /operatingplatform/podTrackingNew/inner/query/keywordList</span>
-          <span id="waybillCount">0 resi</span>
-        </div>
-
-        <div class="row" style="margin-top:12px;">
-          <div style="flex:1;min-width:140px;">
-            <label style="font-size:0.72rem;color:#94a3b8;display:block;margin-bottom:4px;">trackingTypeEnum</label>
-            <input type="text" id="trackingTypeInput" value="WAYBILL" />
+    <!-- VIEW 2: TRACKING WAYBILL (JMS STYLE) -->
+    <section id="view-tracking" class="hidden">
+      <div class="jms-layout">
+        <!-- LEFT SIDEBAR -->
+        <aside class="jms-sidebar">
+          <div class="side-actions">
+            <button class="btn-red" onclick="copyAllAwbs()">Copy Semua</button>
+            <button class="btn-light" onclick="clearAllTracking()">Kosongkan</button>
           </div>
-          <div style="width:110px;">
-            <label style="font-size:0.72rem;color:#94a3b8;display:block;margin-bottom:4px;">countryId</label>
-            <input type="text" id="countryIdInput" value="1" />
+
+          <textarea id="awbInput" class="awb-textarea" placeholder="Masukkan nomor AWB...&#10;Contoh: JY2056098036"></textarea>
+          <button id="btnCariTracking" class="btn-red" onclick="fetchTrackingFromInput()">Cari / Lacak Resi</button>
+          <div class="side-hint">Angka maksimal pencarian 1000 data. Pisahkan dengan koma, spasi, atau tombol enter.</div>
+
+          <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;font-size:0.76rem;font-weight:600;color:#475569;">
+            <span>Daftar AWB (<span id="awbListCount">0</span>)</span>
+            <span id="loadingIndicator" style="color:var(--jnt-red);" class="hidden">Memuat...</span>
           </div>
-        </div>
 
-        <div class="row" style="margin-top:14px;">
-          <button id="trackBtn" onclick="runTrackingService()" style="flex:1;">Kirim Request Tracking</button>
-          <button class="btn-secondary" onclick="clearTracking()">Reset</button>
-        </div>
+          <div id="awbChipList" class="awb-list"></div>
+        </aside>
 
-        <div id="trackingResultBox" class="result"></div>
+        <!-- RIGHT MAIN DETAIL -->
+        <div class="jms-main">
+          <div class="jms-topbar">
+            <div class="awb-title-group">
+              <span class="awb-title">No AWB: <span id="activeAwbTitle">-</span></span>
+              <span id="activeAwbStatus" class="status-tag hidden">-</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-light" onclick="toggleSortOrder()">Urutan: <span id="sortLabel">Terlama → Terbaru</span></button>
+              <button class="btn-light" onclick="toggleRawView()"><span id="rawBtnLabel">Lihat Raw JSON</span></button>
+              <button class="btn-light" onclick="downloadCurrentJson()">Download JSON</button>
+            </div>
+          </div>
+
+          <!-- Top Scan Tabs -->
+          <div class="jms-tabs">
+            <div class="jms-tab active" data-tab="scan" onclick="switchTopTab(this)">Alur Scan (<span id="cntScan">0</span>)</div>
+            <div class="jms-tab" data-tab="intl" onclick="switchTopTab(this)">Alur Scan Internasional (<span id="cntIntl">0</span>)</div>
+            <div class="jms-tab" data-tab="bag" onclick="switchTopTab(this)">No. Bagging (<span id="cntBag">0</span>)</div>
+          </div>
+
+          <!-- Table / Raw Container -->
+          <div id="trackingTableContainer" class="table-wrap">
+            <div class="empty-state">Masukkan nomor AWB di panel kiri lalu klik <strong>Cari / Lacak Resi</strong> untuk menampilkan alur tracking.</div>
+          </div>
+          <pre id="trackingRawContainer" class="raw-box hidden"></pre>
+
+          <!-- Bottom Information Tabs -->
+          <div class="jms-subtabs">
+            <div class="jms-subtab active" data-sub="retur" onclick="switchSubTab(this)">Informasi Retur (<span id="cntRetur">0</span>)</div>
+            <div class="jms-subtab" data-sub="call" onclick="switchSubTab(this)">Informasi Panggilan / SMS (<span id="cntCall">0</span>)</div>
+            <div class="jms-subtab" data-sub="problem" onclick="switchSubTab(this)">Informasi Paket Bermasalah (<span id="cntProblem">0</span>)</div>
+            <div class="jms-subtab" data-sub="ticket" onclick="switchSubTab(this)">Informasi Ticketing (<span id="cntTicket">0</span>)</div>
+            <div class="jms-subtab" data-sub="flight" onclick="switchSubTab(this)">Informasi Penerbangan (<span id="cntFlight">0</span>)</div>
+          </div>
+          <div id="subTabContent" class="subtab-body">Tidak ada data tambahan untuk tab ini.</div>
+        </div>
       </div>
-    </div>
-
-    <div class="footer">
-      <span>Gateway: jmsgw.jntexpress.id</span>
-      <span>{{APP_VERSION}}</span>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
     const STORAGE_KEY = 'jnt_authtoken_v1';
     let currentToken = '';
-    let lastTrackingRaw = '';
+    let currentView = 'portal';
 
+    // State Tracking
+    let trackingStore = {};   // map: awb -> normalized object & raw data
+    let awbOrder = [];        // array of awb strings
+    let selectedAwb = '';
+    let sortAsc = true;       // true = No 1..N (lama ke baru), false = N..1
+    let showRawJson = false;
+    let activeTopTab = 'scan';
+    let activeSubTab = 'retur';
+    let lastRawResponseText = '';
+
+    // DOM Refs
     const sessionBadge = document.getElementById('sessionBadge');
-    const activeTokenDisplay = document.getElementById('activeTokenDisplay');
-    const sessionActions = document.getElementById('sessionActions');
-    const authGateCard = document.getElementById('authGateCard');
-    const workspaceCard = document.getElementById('workspaceCard');
+    const tokenShort = document.getElementById('tokenShort');
+    const sessionBtns = document.getElementById('sessionBtns');
+    const mainNavMenu = document.getElementById('mainNavMenu');
+    const viewGate = document.getElementById('view-gate');
+    const viewPortal = document.getElementById('view-portal');
+    const viewTracking = document.getElementById('view-tracking');
     const tokenInput = document.getElementById('tokenInput');
-    const tokenCharCount = document.getElementById('tokenCharCount');
+    const tokenCount = document.getElementById('tokenCount');
     const saveTokenBtn = document.getElementById('saveTokenBtn');
-    const authResultBox = document.getElementById('authResultBox');
-    const waybillInput = document.getElementById('waybillInput');
-    const waybillCount = document.getElementById('waybillCount');
-    const trackBtn = document.getElementById('trackBtn');
-    const trackingResultBox = document.getElementById('trackingResultBox');
+    const gateAlert = document.getElementById('gateAlert');
 
     tokenInput.addEventListener('input', () => {
       tokenInput.value = tokenInput.value.trim();
-      tokenCharCount.textContent = tokenInput.value.length + ' / 32';
+      tokenCount.textContent = tokenInput.value.length + ' / 32';
     });
     tokenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitNewToken(); });
-
-    waybillInput.addEventListener('input', () => {
-      const list = parseKeywords(waybillInput.value);
-      waybillCount.textContent = list.length + ' resi';
-    });
 
     window.addEventListener('DOMContentLoaded', () => {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved && saved.length === 32) {
         tokenInput.value = saved;
-        tokenCharCount.textContent = '32 / 32';
+        tokenCount.textContent = '32 / 32';
         verifyToken(saved, true);
       } else {
-        setLockedState('Belum Ada Token', 'Masukkan authtoken untuk membuka layanan.');
+        lockPortal('Belum Ada Token', '');
       }
     });
 
-    function parseKeywords(raw) {
-      const items = raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
-      return [...new Set(items)];
+    function navigateTo(view) {
+      if (!currentToken) return;
+      currentView = view;
+      viewGate.classList.add('hidden');
+      viewPortal.classList.toggle('hidden', view !== 'portal');
+      viewTracking.classList.toggle('hidden', view !== 'tracking');
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
     }
 
-    function switchService(btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.service-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.target).classList.add('active');
-    }
-
-    function setUnlockedState(token) {
+    function unlockPortal(token) {
       currentToken = token;
       localStorage.setItem(STORAGE_KEY, token);
-      sessionBadge.className = 'status-pill ok';
+      sessionBadge.className = 'pill ok';
       sessionBadge.textContent = 'TOKEN AKTIF';
-      activeTokenDisplay.textContent = token.slice(0, 6) + '••••••••••••••••••••' + token.slice(-6);
-      sessionActions.classList.remove('hidden');
-      authGateCard.classList.add('hidden');
-      workspaceCard.classList.remove('hidden');
+      tokenShort.textContent = token.slice(0, 6) + '...' + token.slice(-4);
+      sessionBtns.classList.remove('hidden');
+      mainNavMenu.classList.remove('hidden');
+      gateAlert.classList.add('hidden');
+      navigateTo(currentView || 'portal');
     }
 
-    function setLockedState(badgeText, reasonMsg, rawText = '') {
+    function lockPortal(statusText, errorMsg) {
       currentToken = '';
-      sessionBadge.className = 'status-pill lock';
-      sessionBadge.textContent = badgeText;
-      activeTokenDisplay.textContent = '';
-      sessionActions.classList.add('hidden');
-      workspaceCard.classList.add('hidden');
-      authGateCard.classList.remove('hidden');
-
-      if (reasonMsg) {
-        authResultBox.className = 'result invalid';
-        authResultBox.innerHTML =
-          '<div><strong>Akses Terkunci:</strong> ' + escapeHtml(reasonMsg) + '</div>' +
-          (rawText ? '<pre>' + escapeHtml(rawText) + '</pre>' : '');
+      sessionBadge.className = 'pill lock';
+      sessionBadge.textContent = statusText;
+      tokenShort.textContent = '';
+      sessionBtns.classList.add('hidden');
+      mainNavMenu.classList.add('hidden');
+      viewPortal.classList.add('hidden');
+      viewTracking.classList.add('hidden');
+      viewGate.classList.remove('hidden');
+      if (errorMsg) {
+        gateAlert.textContent = errorMsg;
+        gateAlert.classList.remove('hidden');
+      } else {
+        gateAlert.classList.add('hidden');
       }
     }
 
     function revokeToken() {
       localStorage.removeItem(STORAGE_KEY);
       tokenInput.value = '';
-      tokenCharCount.textContent = '0 / 32';
-      trackingResultBox.className = 'result';
-      setLockedState('Token Di-Revoke', 'Token telah dihapus dari browser. Silakan masukkan token baru.');
+      tokenCount.textContent = '0 / 32';
+      lockPortal('Token Di-Revoke', 'Token dihapus dari browser. Masukkan authtoken baru.');
     }
 
     function verifyStoredToken() {
@@ -234,21 +388,20 @@ const htmlPage = `<!DOCTYPE html>
     }
 
     function submitNewToken() {
-      const token = tokenInput.value.trim();
-      if (token.length !== 32) {
-        authResultBox.className = 'result invalid';
-        authResultBox.innerHTML = '<strong>Format Salah:</strong> Panjang token harus tepat 32 karakter (' + token.length + '/32).';
+      const t = tokenInput.value.trim();
+      if (t.length !== 32) {
+        gateAlert.textContent = 'Panjang token harus tepat 32 karakter (saat ini ' + t.length + ').';
+        gateAlert.classList.remove('hidden');
         return;
       }
-      verifyToken(token, false);
+      verifyToken(t, false);
     }
 
-    async function verifyToken(token, isAutoBoot) {
-      sessionBadge.className = 'status-pill wait';
+    async function verifyToken(token, isAuto) {
+      sessionBadge.className = 'pill wait';
       sessionBadge.textContent = 'Memvalidasi...';
       saveTokenBtn.disabled = true;
       saveTokenBtn.textContent = 'Memeriksa Token...';
-      if (!isAutoBoot) authResultBox.className = 'result';
 
       try {
         const res = await fetch('https://jmsgw.jntexpress.id/authn/checkToken', {
@@ -262,50 +415,44 @@ const htmlPage = `<!DOCTYPE html>
             'timezone': 'GMT+0700'
           }
         });
-
-        const rawText = await res.text();
+        const raw = await res.text();
         let data = null;
-        try { data = JSON.parse(rawText); } catch (_) {}
+        try { data = JSON.parse(raw); } catch (_) {}
 
-        const isValid = data && data.code === 1 && data.succ === true && data.data === true && !data.fail;
-        if (isValid) {
-          authResultBox.className = 'result';
-          setUnlockedState(token);
+        if (data && data.code === 1 && data.succ === true && data.data === true && !data.fail) {
+          unlockPortal(token);
         } else {
           localStorage.removeItem(STORAGE_KEY);
-          const msg = (data && data.msg) ? data.msg : 'Token tidak valid atau kadaluarsa (HTTP ' + res.status + ')';
-          setLockedState('Token Invalid', msg, rawText);
+          lockPortal('Token Invalid', (data && data.msg) ? data.msg : 'Token tidak valid / kadaluarsa (HTTP ' + res.status + ')');
         }
       } catch (err) {
-        setLockedState('Gagal Koneksi', 'Error jaringan/CORS: ' + err.message);
+        lockPortal('Error Koneksi', 'Gagal menghubungi gateway: ' + err.message);
       } finally {
         saveTokenBtn.disabled = false;
-        saveTokenBtn.textContent = 'Verifikasi & Simpan AuthToken';
+        saveTokenBtn.textContent = 'Verifikasi & Masuk Portal';
       }
     }
 
-    async function runTrackingService() {
-      if (!currentToken) {
-        setLockedState('Token Kosong', 'Sesi tidak ditemukan. Masukkan authtoken kembali.');
+    // ================= TRACKING LOGIC =================
+    function parseAwbs(raw) {
+      return [...new Set(raw.split(/[\s,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean))];
+    }
+
+    async function fetchTrackingFromInput() {
+      const list = parseAwbs(document.getElementById('awbInput').value);
+      if (list.length === 0) {
+        alert('Masukkan minimal 1 nomor AWB.');
         return;
       }
+      await queryWaybills(list);
+    }
 
-      const keywords = parseKeywords(waybillInput.value);
-      if (keywords.length === 0) {
-        trackingResultBox.className = 'result invalid';
-        trackingResultBox.innerHTML = '<strong>Input Kosong:</strong> Masukkan minimal 1 nomor waybill.';
-        return;
-      }
-
-      const payload = {
-        keywordList: keywords,
-        trackingTypeEnum: document.getElementById('trackingTypeInput').value.trim() || 'WAYBILL',
-        countryId: document.getElementById('countryIdInput').value.trim() || '1'
-      };
-
-      trackBtn.disabled = true;
-      trackBtn.textContent = 'Mengambil Data Tracking...';
-      trackingResultBox.className = 'result';
+    async function queryWaybills(keywords) {
+      if (!currentToken) return;
+      const btn = document.getElementById('btnCariTracking');
+      const loader = document.getElementById('loadingIndicator');
+      btn.disabled = true;
+      loader.classList.remove('hidden');
 
       try {
         const res = await fetch('https://jmsgw.jntexpress.id/operatingplatform/podTrackingNew/inner/query/keywordList', {
@@ -320,60 +467,302 @@ const htmlPage = `<!DOCTYPE html>
             'routernamelist': '%E6%93%8D%E4%BD%9C%E5%B9%B3%E5%8F%B0%3E%E5%BF%AB%E4%BB%B6%E6%9F%A5%E8%AF%A2%3E%E5%BF%AB%E4%BB%B6%E8%B7%9F%E8%B8%AA(New)',
             'timezone': 'GMT+0700'
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            keywordList: keywords,
+            trackingTypeEnum: 'WAYBILL',
+            countryId: '1'
+          })
         });
 
         const rawText = await res.text();
-        let data = null;
+        let json = null;
         try {
-          data = JSON.parse(rawText);
-          lastTrackingRaw = JSON.stringify(data, null, 2);
+          json = JSON.parse(rawText);
+          lastRawResponseText = JSON.stringify(json, null, 2);
         } catch (_) {
-          lastTrackingRaw = rawText;
+          lastRawResponseText = rawText;
         }
 
-        const isSuccess = data && (data.code === 1 || data.succ === true);
-        trackingResultBox.className = 'result ' + (isSuccess ? 'valid' : 'invalid');
-        trackingResultBox.innerHTML =
-          '<div class="result-head">' +
-            '<div><strong>' + (isSuccess ? 'BERHASIL' : 'GAGAL / PERINGATAN') + '</strong> — ' +
-            escapeHtml((data && data.msg) ? data.msg : 'HTTP ' + res.status) +
-            ' (' + keywords.length + ' resi)</div>' +
-            '<div class="row">' +
-              '<button class="btn-secondary btn-sm" onclick="copyTrackingJson()">Copy JSON</button>' +
-              '<button class="btn-secondary btn-sm" onclick="downloadTrackingJson()">Download .json</button>' +
-            '</div>' +
-          '</div>' +
-          '<pre>' + escapeHtml(lastTrackingRaw) + '</pre>';
+        if (!json || (json.code !== 1 && json.succ !== true)) {
+          alert('Respons Gateway: ' + ((json && json.msg) ? json.msg : 'HTTP ' + res.status));
+          return;
+        }
+
+        // Parse array hasil per waybill dari struktur J&T
+        const records = Array.isArray(json.data) ? json.data : (json.data ? [json.data] : []);
+        const foundMap = {};
+        records.forEach(item => {
+          const awb = (item.waybillNo || item.billCode || item.awb || item.keyword || '').toUpperCase();
+          if (awb) foundMap[awb] = item;
+        });
+
+        keywords.forEach((kw, idx) => {
+          const item = foundMap[kw] || (records.length === keywords.length ? records[idx] : null);
+          trackingStore[kw] = normalizeTrackingItem(kw, item, json);
+          if (!awbOrder.includes(kw)) awbOrder.push(kw);
+        });
+
+        if (!selectedAwb || !awbOrder.includes(selectedAwb)) {
+          selectedAwb = keywords[0];
+        } else if (keywords.length === 1) {
+          selectedAwb = keywords[0];
+        }
+
+        renderAwbSidebar();
+        renderActiveAwbDetail();
       } catch (err) {
-        trackingResultBox.className = 'result invalid';
-        trackingResultBox.innerHTML = '<strong>Error Request:</strong> ' + escapeHtml(err.message);
+        alert('Error jaringan: ' + err.message);
       } finally {
-        trackBtn.disabled = false;
-        trackBtn.textContent = 'Kirim Request Tracking';
+        btn.disabled = false;
+        loader.classList.add('hidden');
       }
     }
 
-    function clearTracking() {
-      waybillInput.value = '';
-      waybillCount.textContent = '0 resi';
-      trackingResultBox.className = 'result';
-      lastTrackingRaw = '';
+    function normalizeTrackingItem(awb, item, fullJson) {
+      if (!item) {
+        return { awb, status: 'Data Tidak Ditemukan', scans: [], intl: [], baggings: [], raw: fullJson };
+      }
+      // Cari array detail scan dari berbagai kemungkinan nama properti J&T
+      const rawScans = item.details || item.trackList || item.scanList || item.waybillTrackingDetail || item.list || [];
+      const scans = Array.isArray(rawScans) ? rawScans : [];
+
+      // Ekstrak nomor bagging unik jika ada
+      const bagSet = new Set();
+      scans.forEach(s => {
+        if (s.bagNo) bagSet.add(s.bagNo);
+        const m = String(s.desc || s.remark || s.context || '').match(/LY\d+/g);
+        if (m) m.forEach(b => bagSet.add(b));
+      });
+
+      const lastScan = scans.length > 0 ? scans[scans.length - 1] : null;
+      const statusText = item.statusName || item.waybillStatusName ||
+        (lastScan ? (lastScan.scanTypeName || lastScan.scanType || 'Dalam Proses') : 'Tidak Ada Alur');
+
+      return {
+        awb,
+        status: statusText,
+        scans,
+        intl: Array.isArray(item.intlDetails) ? item.intlDetails : [],
+        baggings: Array.from(bagSet),
+        retur: Array.isArray(item.returnList) ? item.returnList : [],
+        calls: Array.isArray(item.callList) ? item.callList : [],
+        problems: Array.isArray(item.problemList) ? item.problemList : [],
+        tickets: Array.isArray(item.ticketList) ? item.ticketList : [],
+        flights: Array.isArray(item.flightList) ? item.flightList : [],
+        raw: item
+      };
     }
 
-    function copyTrackingJson() {
-      if (!lastTrackingRaw) return;
-      navigator.clipboard.writeText(lastTrackingRaw);
-      alert('JSON berhasil disalin ke clipboard.');
+    function renderAwbSidebar() {
+      const container = document.getElementById('awbChipList');
+      document.getElementById('awbListCount').textContent = awbOrder.length;
+      container.innerHTML = '';
+
+      awbOrder.forEach(awb => {
+        const div = document.createElement('div');
+        div.className = 'awb-chip' + (awb === selectedAwb ? ' active' : '');
+        div.onclick = () => { selectedAwb = awb; renderAwbSidebar(); renderActiveAwbDetail(); };
+
+        div.innerHTML =
+          '<span>' + escapeHtml(awb) + '</span>' +
+          '<span class="chip-icons">' +
+            '<button class="chip-icon-btn" title="Refresh AWB" onclick="event.stopPropagation();queryWaybills([\'' + awb + '\'])">↻</button>' +
+            '<button class="chip-icon-btn" title="Copy AWB" onclick="event.stopPropagation();copyText(\'' + awb + '\')">❐</button>' +
+            '<button class="chip-icon-btn" title="Hapus" onclick="event.stopPropagation();removeAwb(\'' + awb + '\')">⊗</button>' +
+          '</span>';
+        container.appendChild(div);
+      });
     }
 
-    function downloadTrackingJson() {
-      if (!lastTrackingRaw) return;
-      const blob = new Blob([lastTrackingRaw], { type: 'application/json' });
+    function renderActiveAwbDetail() {
+      const titleEl = document.getElementById('activeAwbTitle');
+      const statusEl = document.getElementById('activeAwbStatus');
+      const tableWrap = document.getElementById('trackingTableContainer');
+      const rawBox = document.getElementById('trackingRawContainer');
+
+      if (!selectedAwb || !trackingStore[selectedAwb]) {
+        titleEl.textContent = '-';
+        statusEl.classList.add('hidden');
+        tableWrap.innerHTML = '<div class="empty-state">Belum ada AWB yang dipilih.</div>';
+        rawBox.textContent = '';
+        return;
+      }
+
+      const rec = trackingStore[selectedAwb];
+      titleEl.textContent = rec.awb;
+      statusEl.textContent = rec.status;
+      statusEl.classList.remove('hidden');
+      const isDelivered = /terima|ttd|delivered|sign/i.test(rec.status);
+      statusEl.classList.toggle('delivered', isDelivered);
+
+      // Update counters
+      document.getElementById('cntScan').textContent = rec.scans.length;
+      document.getElementById('cntIntl').textContent = rec.intl.length;
+      document.getElementById('cntBag').textContent = rec.baggings.length;
+      document.getElementById('cntRetur').textContent = rec.retur.length;
+      document.getElementById('cntCall').textContent = rec.calls.length;
+      document.getElementById('cntProblem').textContent = rec.problems.length;
+      document.getElementById('cntTicket').textContent = rec.tickets.length;
+      document.getElementById('cntFlight').textContent = rec.flights.length;
+
+      // Raw JSON View
+      rawBox.textContent = JSON.stringify(rec.raw, null, 2);
+      if (showRawJson) {
+        tableWrap.classList.add('hidden');
+        rawBox.classList.remove('hidden');
+      } else {
+        rawBox.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+      }
+
+      // Render Top Tab Content
+      if (activeTopTab === 'bag') {
+        if (rec.baggings.length === 0) {
+          tableWrap.innerHTML = '<div class="empty-state">Tidak ada nomor bagging tercatat pada riwayat scan ini.</div>';
+        } else {
+          tableWrap.innerHTML = '<table class="jms-table"><thead><tr><th class="col-no">No.</th><th>Nomor Bagging</th></tr></thead><tbody>' +
+            rec.baggings.map((b, i) => '<tr><td class="col-no">' + (i + 1) + '</td><td style="font-family:monospace;color:#2563eb;font-weight:600;">' + escapeHtml(b) + '</td></tr>').join('') +
+            '</tbody></table>';
+        }
+      } else {
+        const list = activeTopTab === 'intl' ? rec.intl : rec.scans;
+        if (list.length === 0) {
+          tableWrap.innerHTML = '<div class="empty-state">Tidak ada riwayat alur scan pada tab ini.</div>';
+        } else {
+          const indexed = list.map((item, idx) => ({ no: idx + 1, item }));
+          if (!sortAsc) indexed.reverse();
+
+          const rowsHtml = indexed.map(({ no, item }) => {
+            const scanTime = item.scanTime || item.operateTime || item.time || '-';
+            const uploadTime = item.uploadTime || item.createTime || scanTime;
+            const scanType = item.scanTypeName || item.scanType || item.status || '-';
+            const isTtd = /ttd|terima|sign/i.test(scanType);
+            const rawDesc = item.desc || item.remark || item.context || item.trackingDesc || JSON.stringify(item);
+
+            // Tooltip info DP / PIC jika tersedia di JSON
+            const dpCode = item.scanNetworkCode || item.networkCode || item.siteCode || '';
+            const picName = item.dutyUserName || item.managerName || item.scanUserName || '';
+            const picPhone = item.dutyUserPhone || item.networkPhone || item.phone || '';
+            const hasTip = dpCode || picName || picPhone;
+
+            const tipHtml = hasTip
+              ? '<div class="dp-tip">' +
+                  (dpCode ? '<div>Kode DP Scan: ' + escapeHtml(dpCode) + '</div>' : '') +
+                  (picName ? '<div>Nama Penanggung Jawab: ' + escapeHtml(picName) + '</div>' : '') +
+                  (picPhone ? '<div>Telepon Droppoint: ' + escapeHtml(picPhone) + '</div>' : '') +
+                '</div>'
+              : '';
+
+            return '<tr>' +
+              '<td class="col-no">' + no + '</td>' +
+              '<td class="col-time">' + escapeHtml(scanTime) + '</td>' +
+              '<td class="col-time">' + escapeHtml(uploadTime) + '</td>' +
+              '<td class="col-scan"><span class="tl-line"></span><span class="tl-dot' + (isTtd ? ' ttd' : '') + '"></span>' +
+                '<span class="' + (isTtd ? 'scan-ttd-text' : '') + '">' + escapeHtml(scanType) + '</span>' +
+              '</td>' +
+              '<td><div class="dp-wrap">' + formatTrackingDesc(rawDesc) + tipHtml + '</div></td>' +
+            '</tr>';
+          }).join('');
+
+          tableWrap.innerHTML =
+            '<table class="jms-table">' +
+              '<thead><tr><th class="col-no">No.</th><th>Waktu Scan</th><th>Waktu Upload</th><th>Jenis Scan</th><th>Detail Tracking</th></tr></thead>' +
+              '<tbody>' + rowsHtml + '</tbody>' +
+            '</table>';
+        }
+      }
+
+      renderSubTabBody(rec);
+    }
+
+    function formatTrackingDesc(text) {
+      let safe = escapeHtml(text);
+      // Sorot lokasi di dalam 【...】 atau [...] dengan warna merah
+      safe = safe.replace(/(【[^】]+】|\[[^\]]+\])/g, '<span class="hl-loc">$1</span>');
+      // Sorot kode petugas/bagging/plat/resi seperti FL..., ZXZB..., LY..., JY... dengan biru
+      safe = safe.replace(/\b([A-Z]{2,5}[0-9A-Z_]{4,})\b/g, '<span class="hl-code">$1</span>');
+      return safe;
+    }
+
+    function switchTopTab(el) {
+      document.querySelectorAll('.jms-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      activeTopTab = el.dataset.tab;
+      renderActiveAwbDetail();
+    }
+
+    function switchSubTab(el) {
+      document.querySelectorAll('.jms-subtab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      activeSubTab = el.dataset.sub;
+      if (selectedAwb && trackingStore[selectedAwb]) {
+        renderSubTabBody(trackingStore[selectedAwb]);
+      }
+    }
+
+    function renderSubTabBody(rec) {
+      const box = document.getElementById('subTabContent');
+      const map = {
+        retur: rec.retur,
+        call: rec.calls,
+        problem: rec.problems,
+        ticket: rec.tickets,
+        flight: rec.flights
+      };
+      const arr = map[activeSubTab] || [];
+      if (arr.length === 0) {
+        box.textContent = 'Tidak ada data pada kategori ini.';
+      } else {
+        box.innerHTML = '<pre style="margin:0;font-family:monospace;font-size:0.78rem;color:#1e293b;">' + escapeHtml(JSON.stringify(arr, null, 2)) + '</pre>';
+      }
+    }
+
+    function toggleSortOrder() {
+      sortAsc = !sortAsc;
+      document.getElementById('sortLabel').textContent = sortAsc ? 'Terlama → Terbaru' : 'Terbaru → Terlama';
+      renderActiveAwbDetail();
+    }
+
+    function toggleRawView() {
+      showRawJson = !showRawJson;
+      document.getElementById('rawBtnLabel').textContent = showRawJson ? 'Lihat Tabel Tracking' : 'Lihat Raw JSON';
+      renderActiveAwbDetail();
+    }
+
+    function removeAwb(awb) {
+      delete trackingStore[awb];
+      awbOrder = awbOrder.filter(x => x !== awb);
+      if (selectedAwb === awb) selectedAwb = awbOrder[0] || '';
+      renderAwbSidebar();
+      renderActiveAwbDetail();
+    }
+
+    function clearAllTracking() {
+      trackingStore = {};
+      awbOrder = [];
+      selectedAwb = '';
+      document.getElementById('awbInput').value = '';
+      renderAwbSidebar();
+      renderActiveAwbDetail();
+    }
+
+    function copyAllAwbs() {
+      if (awbOrder.length === 0) return;
+      copyText(awbOrder.join('\n'));
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+    }
+
+    function downloadCurrentJson() {
+      if (!selectedAwb || !trackingStore[selectedAwb]) return;
+      const content = JSON.stringify(trackingStore[selectedAwb].raw, null, 2);
+      const blob = new Blob([content], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'tracking-' + new Date().toISOString().slice(0,19).replace(/[:T]/g,'-') + '.json';
+      a.download = 'tracking-' + selectedAwb + '.json';
       a.click();
       URL.revokeObjectURL(url);
     }
