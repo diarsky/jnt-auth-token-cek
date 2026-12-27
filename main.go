@@ -9,7 +9,7 @@ import (
 )
 
 // Ubah versi / timestamp di bawah ini setiap kali update kode
-const appVersion = "v3.0.0 — 2026-12-27 13:05 WIB"
+const appVersion = "v3.1.2 — 2026-12-27 13:10 WIB"
 
 const htmlPage = `<!DOCTYPE html>
 <html lang="id">
@@ -35,7 +35,7 @@ const htmlPage = `<!DOCTYPE html>
     body { background: var(--bg-app); color: var(--text-main); margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 
     /* Top Navbar */
-    .navbar { background: var(--bg-dark); color: #f8fafc; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 3px solid var(--jnt-red); position: sticky; top: 0; z-index: 50; }
+    .navbar { background: var(--bg-dark); color: #f8fafc; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 3px solid var(--jnt-red); position: sticky; top: 0; z-index: 40; }
     .nav-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--jnt-red); display: inline-block; }
@@ -89,7 +89,7 @@ const htmlPage = `<!DOCTYPE html>
     .portal-card p { margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
 
     /* JMS Tracking Split Layout */
-    .jms-layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; align-items: start; }
+    .jms-layout { display: grid; grid-template-columns: 270px 1fr; gap: 14px; align-items: start; }
     @media (max-width: 900px) { .jms-layout { grid-template-columns: 1fr; } }
 
     .jms-sidebar { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -114,33 +114,49 @@ const htmlPage = `<!DOCTYPE html>
     .status-tag.delivered { background: #dcfce7; color: #15803d; }
 
     .jms-tabs { display: flex; gap: 20px; padding: 0 18px; border-bottom: 1px solid var(--border); background: #fcfcfd; overflow-x: auto; }
-    .jms-tab { padding: 11px 2px; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
-    .jms-tab.active { color: var(--jnt-red); border-bottom-color: var(--jnt-red); }
+    .jms-tab { padding: 11px 2px; font-size: 0.84rem; font-weight: 600; color: var(--jnt-red); border-bottom: 2px solid var(--jnt-red); white-space: nowrap; }
 
     /* Tracking Table & Timeline */
-    .table-wrap { width: 100%; overflow-x: auto; max-height: 540px; }
-    table.jms-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .table-wrap { width: 100%; overflow-x: auto; max-height: 560px; }
+    table.jms-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     table.jms-table th { background: #f8fafc; color: #475569; font-weight: 600; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; white-space: nowrap; }
-    table.jms-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; line-height: 1.45; }
+    table.jms-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; line-height: 1.5; }
     table.jms-table tr:nth-child(even) { background: #fafbfc; }
     table.jms-table tr:hover { background: #f1f5f9; }
 
     .col-no { width: 46px; color: var(--text-muted); text-align: center; }
-    .col-time { width: 145px; font-family: monospace; font-size: 0.79rem; color: #334155; }
-    .col-scan { width: 170px; position: relative; padding-left: 26px !important; font-weight: 600; }
+    .col-time { width: 148px; font-family: monospace; font-size: 0.79rem; color: #334155; }
+    .col-scan { width: 175px; position: relative; padding-left: 26px !important; font-weight: 600; }
+    .col-act { width: 64px; text-align: right; white-space: nowrap; }
+
     .tl-line { position: absolute; left: 12px; top: 0; bottom: 0; width: 1.5px; background: #ef4444; }
     .tl-dot { position: absolute; left: 8.5px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #ef4444; }
     .tl-dot.ttd { background: #16a34a; box-shadow: 0 0 0 1px #16a34a; }
     .scan-ttd-text { color: #16a34a; }
 
-    /* Highlight tokens in detail */
-    .hl-loc { color: #dc2626; font-weight: 600; }
-    .hl-code { color: #2563eb; font-weight: 500; }
+    /* Highlighted & Clickable 【...】 Tokens */
+    .tok-loc { color: #dc2626; font-weight: 600; }
+    .tok-blue { color: #2563eb; font-weight: 600; }
+    .tok-clickable {
+      cursor: pointer;
+      border-bottom: 1.5px dashed currentColor;
+      padding: 1px 2px;
+      border-radius: 3px;
+      transition: background 0.12s;
+    }
+    .tok-clickable:hover { background: rgba(37, 99, 235, 0.1); }
+    .tok-loc.tok-clickable:hover { background: rgba(220, 38, 38, 0.1); }
 
-    /* Hover Tooltip for DP info */
-    .dp-wrap { position: relative; display: inline-block; }
-    .dp-tip { visibility: hidden; opacity: 0; position: absolute; bottom: 125%; left: 0; background: #111827; color: #f9fafb; padding: 8px 11px; border-radius: 6px; font-size: 0.75rem; line-height: 1.45; white-space: nowrap; z-index: 30; box-shadow: 0 6px 16px rgba(0,0,0,0.25); transition: opacity 0.15s; pointer-events: none; }
-    .dp-wrap:hover .dp-tip { visibility: visible; opacity: 1; }
+    .row-icon-btn {
+      background: transparent;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      margin-left: 3px;
+    }
+    .row-icon-btn:hover { border-color: var(--jnt-red); color: var(--jnt-red); background: #fff; }
 
     /* Bottom Sub-Tabs */
     .jms-subtabs { display: flex; gap: 18px; padding: 0 18px; border-top: 1px solid var(--border); background: #f8fafc; overflow-x: auto; }
@@ -150,6 +166,31 @@ const htmlPage = `<!DOCTYPE html>
 
     pre.raw-box { background: #0f172a; color: #cbd5e1; padding: 14px; margin: 0; font-family: monospace; font-size: 0.78rem; overflow-x: auto; max-height: 480px; white-space: pre-wrap; word-break: break-all; }
     .empty-state { padding: 48px 20px; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
+
+    /* Floating Popup Modal */
+    .popup-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: flex; justify-content: center; align-items: center; padding: 16px; z-index: 100;
+    }
+    .popup-card {
+      background: #111827; color: #f8fafc; width: 100%; max-width: 420px;
+      border-radius: 10px; border: 1px solid #334155; box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+      overflow: hidden; animation: popIn 0.12s ease-out;
+    }
+    @keyframes popIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .popup-head {
+      padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #334155;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .popup-title { font-weight: 700; font-size: 0.9rem; color: #38bdf8; }
+    .popup-close { background: transparent; border: none; color: #94a3b8; font-size: 1.1rem; padding: 2px 6px; }
+    .popup-close:hover { color: #fff; }
+    .popup-body { padding: 14px 16px; font-size: 0.83rem; display: flex; flex-direction: column; gap: 8px; }
+    .kv-row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #1f2937; padding-bottom: 6px; }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv-key { color: #94a3b8; font-size: 0.78rem; }
+    .kv-val { color: #f8fafc; font-family: monospace; font-weight: 600; text-align: right; word-break: break-all; }
+    .popup-foot { padding: 10px 16px; background: #1e293b; display: flex; justify-content: flex-end; gap: 8px; }
   </style>
 </head>
 <body>
@@ -201,7 +242,7 @@ const htmlPage = `<!DOCTYPE html>
           <div>
             <span class="card-tag">AKTIF • POD TRACKING</span>
             <h3>Tracking Waybill (keywordList)</h3>
-            <p>Lacak alur scan, waktu upload, DP scan, bagging, dan status TTD untuk satu atau banyak nomor AWB sekaligus.</p>
+            <p>Lacak alur scan, waktu upload, dan detail droppoint/sprinter (klik teks bergaris bawah di dalam 【】) untuk satu atau banyak resi.</p>
           </div>
           <button class="btn-red" onclick="navigateTo('tracking')">Buka Tracking Waybill →</button>
         </div>
@@ -238,7 +279,7 @@ const htmlPage = `<!DOCTYPE html>
 
           <textarea id="awbInput" class="awb-textarea" placeholder="Masukkan nomor AWB...&#10;Contoh: JY2056098036"></textarea>
           <button id="btnCariTracking" class="btn-red" onclick="fetchTrackingFromInput()">Cari / Lacak Resi</button>
-          <div class="side-hint">Angka maksimal pencarian 1000 data. Pisahkan dengan koma, spasi, atau tombol enter.</div>
+          <div class="side-hint">Maksimal 1000 data. Pisahkan dengan koma, spasi, atau enter. Klik teks bergaris bawah di dalam <strong>【】</strong> untuk popup info.</div>
 
           <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;font-size:0.76rem;font-weight:600;color:#475569;">
             <span>Daftar AWB (<span id="awbListCount">0</span>)</span>
@@ -262,11 +303,9 @@ const htmlPage = `<!DOCTYPE html>
             </div>
           </div>
 
-          <!-- Top Scan Tabs -->
+          <!-- Top Scan Header -->
           <div class="jms-tabs">
-            <div class="jms-tab active" data-tab="scan" onclick="switchTopTab(this)">Alur Scan (<span id="cntScan">0</span>)</div>
-            <div class="jms-tab" data-tab="intl" onclick="switchTopTab(this)">Alur Scan Internasional (<span id="cntIntl">0</span>)</div>
-            <div class="jms-tab" data-tab="bag" onclick="switchTopTab(this)">No. Bagging (<span id="cntBag">0</span>)</div>
+            <div class="jms-tab">Alur Scan (<span id="cntScan">0</span>)</div>
           </div>
 
           <!-- Table / Raw Container -->
@@ -283,11 +322,26 @@ const htmlPage = `<!DOCTYPE html>
             <div class="jms-subtab" data-sub="ticket" onclick="switchSubTab(this)">Informasi Ticketing (<span id="cntTicket">0</span>)</div>
             <div class="jms-subtab" data-sub="flight" onclick="switchSubTab(this)">Informasi Penerbangan (<span id="cntFlight">0</span>)</div>
           </div>
-          <div id="subTabContent" class="subtab-body">Tidak ada data tambahan untuk tab ini.</div>
+          <div id="subTabContent" class="subtab-body">Tidak ada data pada kategori ini.</div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- POPUP MODAL -->
+  <div id="infoPopup" class="popup-backdrop hidden" onclick="closePopupOnBackdrop(event)">
+    <div class="popup-card">
+      <div class="popup-head">
+        <span id="popupTitle" class="popup-title">Detail Informasi</span>
+        <button class="popup-close" onclick="closePopup()">✕</button>
+      </div>
+      <div id="popupBody" class="popup-body"></div>
+      <div class="popup-foot">
+        <button id="popupCopyBtn" class="btn-dark-sm" onclick="copyPopupMainValue()">Copy Nilai</button>
+        <button class="btn-red" style="padding:5px 12px;font-size:0.75rem;" onclick="closePopup()">Tutup</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = 'jnt_authtoken_v1';
@@ -295,14 +349,13 @@ const htmlPage = `<!DOCTYPE html>
     let currentView = 'portal';
 
     // State Tracking
-    let trackingStore = {};   // map: awb -> normalized object & raw data
-    let awbOrder = [];        // array of awb strings
+    let trackingStore = {};
+    let awbOrder = [];
     let selectedAwb = '';
-    let sortAsc = true;       // true = No 1..N (lama ke baru), false = N..1
+    let sortAsc = true;
     let showRawJson = false;
-    let activeTopTab = 'scan';
     let activeSubTab = 'retur';
-    let lastRawResponseText = '';
+    let popupCopyValue = '';
 
     // DOM Refs
     const sessionBadge = document.getElementById('sessionBadge');
@@ -322,6 +375,7 @@ const htmlPage = `<!DOCTYPE html>
       tokenCount.textContent = tokenInput.value.length + ' / 32';
     });
     tokenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitNewToken(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePopup(); });
 
     window.addEventListener('DOMContentLoaded', () => {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -470,25 +524,20 @@ const htmlPage = `<!DOCTYPE html>
           body: JSON.stringify({
             keywordList: keywords,
             trackingTypeEnum: 'WAYBILL',
-            countryId: '1'
+            countryId: '1',
+            isAllPod: 1
           })
         });
 
         const rawText = await res.text();
         let json = null;
-        try {
-          json = JSON.parse(rawText);
-          lastRawResponseText = JSON.stringify(json, null, 2);
-        } catch (_) {
-          lastRawResponseText = rawText;
-        }
+        try { json = JSON.parse(rawText); } catch (_) {}
 
         if (!json || (json.code !== 1 && json.succ !== true)) {
           alert('Respons Gateway: ' + ((json && json.msg) ? json.msg : 'HTTP ' + res.status));
           return;
         }
 
-        // Parse array hasil per waybill dari struktur J&T
         const records = Array.isArray(json.data) ? json.data : (json.data ? [json.data] : []);
         const foundMap = {};
         records.forEach(item => {
@@ -502,9 +551,7 @@ const htmlPage = `<!DOCTYPE html>
           if (!awbOrder.includes(kw)) awbOrder.push(kw);
         });
 
-        if (!selectedAwb || !awbOrder.includes(selectedAwb)) {
-          selectedAwb = keywords[0];
-        } else if (keywords.length === 1) {
+        if (!selectedAwb || !awbOrder.includes(selectedAwb) || keywords.length === 1) {
           selectedAwb = keywords[0];
         }
 
@@ -520,30 +567,30 @@ const htmlPage = `<!DOCTYPE html>
 
     function normalizeTrackingItem(awb, item, fullJson) {
       if (!item) {
-        return { awb, status: 'Data Tidak Ditemukan', scans: [], intl: [], baggings: [], raw: fullJson };
+        return { awb, status: 'Data Tidak Ditemukan', scans: [], retur: [], calls: [], problems: [], tickets: [], flights: [], raw: fullJson };
       }
-      // Cari array detail scan dari berbagai kemungkinan nama properti J&T
       const rawScans = item.details || item.trackList || item.scanList || item.waybillTrackingDetail || item.list || [];
-      const scans = Array.isArray(rawScans) ? rawScans : [];
+      let scans = Array.isArray(rawScans) ? [...rawScans] : [];
 
-      // Ekstrak nomor bagging unik jika ada
-      const bagSet = new Set();
-      scans.forEach(s => {
-        if (s.bagNo) bagSet.add(s.bagNo);
-        const m = String(s.desc || s.remark || s.context || '').match(/LY\d+/g);
-        if (m) m.forEach(b => bagSet.add(b));
-      });
+      if (scans.length > 1) {
+        const firstT = new Date(scans[0].scanTime || 0).getTime();
+        const lastT = new Date(scans[scans.length - 1].scanTime || 0).getTime();
+        if (firstT > lastT) {
+          scans.reverse();
+        }
+      }
 
-      const lastScan = scans.length > 0 ? scans[scans.length - 1] : null;
-      const statusText = item.statusName || item.waybillStatusName ||
-        (lastScan ? (lastScan.scanTypeName || lastScan.scanType || 'Dalam Proses') : 'Tidak Ada Alur');
+      const latestScan = scans.length > 0 ? scans[scans.length - 1] : null;
+      let statusText = item.statusName || item.waybillStatusName ||
+        (latestScan ? (latestScan.scanTypeName || latestScan.status || 'Dalam Proses') : 'Tidak Ada Alur');
+      if (/ttd|签收/i.test(statusText)) {
+        statusText = 'Telah Diterima';
+      }
 
       return {
         awb,
         status: statusText,
         scans,
-        intl: Array.isArray(item.intlDetails) ? item.intlDetails : [],
-        baggings: Array.from(bagSet),
         retur: Array.isArray(item.returnList) ? item.returnList : [],
         calls: Array.isArray(item.callList) ? item.callList : [],
         problems: Array.isArray(item.problemList) ? item.problemList : [],
@@ -595,17 +642,13 @@ const htmlPage = `<!DOCTYPE html>
       const isDelivered = /terima|ttd|delivered|sign/i.test(rec.status);
       statusEl.classList.toggle('delivered', isDelivered);
 
-      // Update counters
       document.getElementById('cntScan').textContent = rec.scans.length;
-      document.getElementById('cntIntl').textContent = rec.intl.length;
-      document.getElementById('cntBag').textContent = rec.baggings.length;
       document.getElementById('cntRetur').textContent = rec.retur.length;
       document.getElementById('cntCall').textContent = rec.calls.length;
       document.getElementById('cntProblem').textContent = rec.problems.length;
       document.getElementById('cntTicket').textContent = rec.tickets.length;
       document.getElementById('cntFlight').textContent = rec.flights.length;
 
-      // Raw JSON View
       rawBox.textContent = JSON.stringify(rec.raw, null, 2);
       if (showRawJson) {
         tableWrap.classList.add('hidden');
@@ -615,80 +658,168 @@ const htmlPage = `<!DOCTYPE html>
         tableWrap.classList.remove('hidden');
       }
 
-      // Render Top Tab Content
-      if (activeTopTab === 'bag') {
-        if (rec.baggings.length === 0) {
-          tableWrap.innerHTML = '<div class="empty-state">Tidak ada nomor bagging tercatat pada riwayat scan ini.</div>';
-        } else {
-          tableWrap.innerHTML = '<table class="jms-table"><thead><tr><th class="col-no">No.</th><th>Nomor Bagging</th></tr></thead><tbody>' +
-            rec.baggings.map((b, i) => '<tr><td class="col-no">' + (i + 1) + '</td><td style="font-family:monospace;color:#2563eb;font-weight:600;">' + escapeHtml(b) + '</td></tr>').join('') +
-            '</tbody></table>';
-        }
+      const list = rec.scans;
+      if (list.length === 0) {
+        tableWrap.innerHTML = '<div class="empty-state">Tidak ada riwayat alur scan pada resi ini.</div>';
       } else {
-        const list = activeTopTab === 'intl' ? rec.intl : rec.scans;
-        if (list.length === 0) {
-          tableWrap.innerHTML = '<div class="empty-state">Tidak ada riwayat alur scan pada tab ini.</div>';
-        } else {
-          const indexed = list.map((item, idx) => ({ no: idx + 1, item }));
-          if (!sortAsc) indexed.reverse();
+        const indexed = list.map((item, idx) => ({ no: idx + 1, idx, item }));
+        if (!sortAsc) indexed.reverse();
 
-          const rowsHtml = indexed.map(({ no, item }) => {
-            const scanTime = item.scanTime || item.operateTime || item.time || '-';
-            const uploadTime = item.uploadTime || item.createTime || scanTime;
-            const scanType = item.scanTypeName || item.scanType || item.status || '-';
-            const isTtd = /ttd|terima|sign/i.test(scanType);
-            const rawDesc = item.desc || item.remark || item.context || item.trackingDesc || JSON.stringify(item);
+        const rowsHtml = indexed.map(({ no, idx, item }) => {
+          const scanTime = item.scanTime || item.operateTime || '-';
+          const uploadTime = item.uploadTime || item.createTime || scanTime;
+          const scanType = item.scanTypeName || item.scanType || '-';
+          const isTtd = /ttd|terima|sign/i.test(scanType);
+          const cleanText = item.waybillTrackingContent || item.desc || item.trackingDesc || '-';
+          const hasPhoto = item.existImageAndVideo === 1 || item.existImageAndVideo === '1';
 
-            // Tooltip info DP / PIC jika tersedia di JSON
-            const dpCode = item.scanNetworkCode || item.networkCode || item.siteCode || '';
-            const picName = item.dutyUserName || item.managerName || item.scanUserName || '';
-            const picPhone = item.dutyUserPhone || item.networkPhone || item.phone || '';
-            const hasTip = dpCode || picName || picPhone;
+          return '<tr>' +
+            '<td class="col-no">' + no + '</td>' +
+            '<td class="col-time">' + escapeHtml(scanTime) + '</td>' +
+            '<td class="col-time">' + escapeHtml(uploadTime) + '</td>' +
+            '<td class="col-scan"><span class="tl-line"></span><span class="tl-dot' + (isTtd ? ' ttd' : '') + '"></span>' +
+              '<span class="' + (isTtd ? 'scan-ttd-text' : '') + '">' + escapeHtml(scanType) + '</span>' +
+            '</td>' +
+            '<td>' + renderHumanContent(cleanText, idx) + '</td>' +
+            '<td class="col-act">' +
+              (hasPhoto ? '<button class="row-icon-btn" title="Terdapat Bukti Foto/TTD" onclick="openScanRowPopup(' + idx + ')">🖼</button>' : '') +
+              '<button class="row-icon-btn" title="Detail Lengkap Langkah Ini" onclick="openScanRowPopup(' + idx + ')">ⓘ</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
 
-            const tipHtml = hasTip
-              ? '<div class="dp-tip">' +
-                  (dpCode ? '<div>Kode DP Scan: ' + escapeHtml(dpCode) + '</div>' : '') +
-                  (picName ? '<div>Nama Penanggung Jawab: ' + escapeHtml(picName) + '</div>' : '') +
-                  (picPhone ? '<div>Telepon Droppoint: ' + escapeHtml(picPhone) + '</div>' : '') +
-                '</div>'
-              : '';
-
-            return '<tr>' +
-              '<td class="col-no">' + no + '</td>' +
-              '<td class="col-time">' + escapeHtml(scanTime) + '</td>' +
-              '<td class="col-time">' + escapeHtml(uploadTime) + '</td>' +
-              '<td class="col-scan"><span class="tl-line"></span><span class="tl-dot' + (isTtd ? ' ttd' : '') + '"></span>' +
-                '<span class="' + (isTtd ? 'scan-ttd-text' : '') + '">' + escapeHtml(scanType) + '</span>' +
-              '</td>' +
-              '<td><div class="dp-wrap">' + formatTrackingDesc(rawDesc) + tipHtml + '</div></td>' +
-            '</tr>';
-          }).join('');
-
-          tableWrap.innerHTML =
-            '<table class="jms-table">' +
-              '<thead><tr><th class="col-no">No.</th><th>Waktu Scan</th><th>Waktu Upload</th><th>Jenis Scan</th><th>Detail Tracking</th></tr></thead>' +
-              '<tbody>' + rowsHtml + '</tbody>' +
-            '</table>';
-        }
+        tableWrap.innerHTML =
+          '<table class="jms-table">' +
+            '<thead><tr><th class="col-no">No.</th><th>Waktu Scan</th><th>Waktu Upload</th><th>Jenis Scan</th><th>Detail Tracking</th><th class="col-act">Info</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>';
       }
 
       renderSubTabBody(rec);
     }
 
-    function formatTrackingDesc(text) {
-      let safe = escapeHtml(text);
-      // Sorot lokasi di dalam 【...】 atau [...] dengan warna merah
-      safe = safe.replace(/(【[^】]+】|\[[^\]]+\])/g, '<span class="hl-loc">$1</span>');
-      // Sorot kode petugas/bagging/plat/resi seperti FL..., ZXZB..., LY..., JY... dengan biru
-      safe = safe.replace(/\b([A-Z]{2,5}[0-9A-Z_]{4,})\b/g, '<span class="hl-code">$1</span>');
-      return safe;
+    function renderHumanContent(rawText, scanIdx) {
+      const rec = trackingStore[selectedAwb];
+      const item = rec ? rec.scans[scanIdx] : null;
+      const parts = String(rawText).split(/(【[^】]+】)/g);
+
+      return parts.map(part => {
+        if (!part.startsWith('【') || !part.endsWith('】')) {
+          return escapeHtml(part);
+        }
+        const inner = part.slice(1, -1).trim();
+        const meta = detectBracketEntity(inner, item);
+
+        if (meta) {
+          const cls = meta.color === 'red' ? 'tok-loc tok-clickable' : 'tok-blue tok-clickable';
+          return '<span class="' + cls + '" title="Klik untuk detail ' + escapeHtml(meta.type) + '" onclick="openBracketPopup(' + scanIdx + ', \'' + meta.kind + '\')">【' + escapeHtml(inner) + '】</span>';
+        }
+
+        const isCodeLike = /^[A-Z0-9_-]{5,}$/.test(inner);
+        return '<span class="' + (isCodeLike ? 'tok-blue' : 'tok-loc') + '">【' + escapeHtml(inner) + '】</span>';
+      }).join('');
     }
 
-    function switchTopTab(el) {
-      document.querySelectorAll('.jms-tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      activeTopTab = el.dataset.tab;
-      renderActiveAwbDetail();
+    function detectBracketEntity(inner, item) {
+      if (!item || !inner) return null;
+      const norm = inner.toLowerCase();
+
+      if (item.scanNetworkName && norm === String(item.scanNetworkName).trim().toLowerCase()) {
+        return { kind: 'network', type: 'Droppoint / Gateway', color: 'red' };
+      }
+      if (item.staffName && norm === String(item.staffName).trim().toLowerCase()) {
+        return { kind: 'staff', type: 'Sprinter / Petugas', color: 'blue' };
+      }
+      if (item.scanByName && norm === String(item.scanByName).trim().toLowerCase()) {
+        return { kind: 'scanner', type: 'Petugas Scan', color: 'blue' };
+      }
+      if (item.packageNumber && norm === String(item.packageNumber).trim().toLowerCase()) {
+        return { kind: 'bagging', type: 'Nomor Bagging', color: 'blue' };
+      }
+      return null;
+    }
+
+    function openBracketPopup(scanIdx, kind) {
+      const rec = trackingStore[selectedAwb];
+      if (!rec || !rec.scans[scanIdx]) return;
+      const s = rec.scans[scanIdx];
+
+      if (kind === 'network') {
+        showPopup('Informasi Droppoint / Gateway', [
+          ['Nama Droppoint', s.scanNetworkName || '-'],
+          ['Kode DP Scan', s.scanNetworkCode || '-'],
+          ['Network ID', s.scanNetworkId || '-'],
+          ['Waktu Scan', s.scanTime || '-'],
+          ['Sumber Data', s.dataSource || '-']
+        ], s.scanNetworkCode || s.scanNetworkName || '');
+      } else if (kind === 'staff') {
+        showPopup('Informasi Sprinter / Kurir', [
+          ['Nama Petugas', s.staffName || '-'],
+          ['Kode Petugas', s.staffCode || '-'],
+          ['No. Telepon', s.staffContact || '-'],
+          ['Droppoint Asal', s.scanNetworkName || '-']
+        ], s.staffContact || s.staffCode || '');
+      } else if (kind === 'scanner') {
+        showPopup('Informasi Petugas Scan', [
+          ['Nama Petugas Scan', s.scanByName || '-'],
+          ['Kode Petugas Scan', s.scanByCode || '-'],
+          ['Lokasi Scan', (s.scanNetworkName || '-') + (s.scanNetworkCode ? ' (' + s.scanNetworkCode + ')' : '')],
+          ['Waktu Scan', s.scanTime || '-']
+        ], s.scanByCode || s.scanByName || '');
+      } else if (kind === 'bagging') {
+        showPopup('Informasi Nomor Bagging', [
+          ['Nomor Bagging', s.packageNumber || '-'],
+          ['No. Waybill', s.waybillNo || s.billCode || '-'],
+          ['Lokasi Scan', s.scanNetworkName || '-'],
+          ['Waktu Scan', s.scanTime || '-']
+        ], s.packageNumber || '');
+      }
+    }
+
+    function openScanRowPopup(scanIdx) {
+      const rec = trackingStore[selectedAwb];
+      if (!rec || !rec.scans[scanIdx]) return;
+      const s = rec.scans[scanIdx];
+
+      const rows = [
+        ['Jenis Scan', s.scanTypeName || '-'],
+        ['Status', s.status || '-'],
+        ['Waktu Scan', s.scanTime || '-'],
+        ['Waktu Upload', s.uploadTime || '-'],
+        ['Droppoint', (s.scanNetworkName || '-') + (s.scanNetworkCode ? ' [' + s.scanNetworkCode + ']' : '')],
+        ['Petugas Scan', (s.scanByName || '-') + (s.scanByCode ? ' (' + s.scanByCode + ')' : '')],
+        ['Sprinter / Kurir', (s.staffName || '-') + (s.staffCode ? ' (' + s.staffCode + ')' : '')],
+        ['Kontak Sprinter', s.staffContact || '-'],
+        ['No. Bagging', s.packageNumber || '-'],
+        ['Penerima / Remark', s.remark1 || '-'],
+        ['Bukti Foto/TTD', (s.existImageAndVideo === 1 || s.existImageAndVideo === '1') ? 'Tersedia (imgType: ' + (s.imgType || '-') + ')' : 'Tidak Ada'],
+        ['Sumber Input', s.dataSource || '-']
+      ];
+      showPopup('Detail Langkah Scan #' + (scanIdx + 1), rows, s.waybillTrackingContent || '');
+    }
+
+    function showPopup(title, pairs, copyVal) {
+      document.getElementById('popupTitle').textContent = title;
+      popupCopyValue = copyVal || '';
+      const copyBtn = document.getElementById('popupCopyBtn');
+      copyBtn.classList.toggle('hidden', !popupCopyValue);
+
+      document.getElementById('popupBody').innerHTML = pairs.map(([k, v]) =>
+        '<div class="kv-row"><span class="kv-key">' + escapeHtml(k) + '</span><span class="kv-val">' + escapeHtml(String(v)) + '</span></div>'
+      ).join('');
+      document.getElementById('infoPopup').classList.remove('hidden');
+    }
+
+    function closePopup() {
+      document.getElementById('infoPopup').classList.add('hidden');
+    }
+
+    function closePopupOnBackdrop(e) {
+      if (e.target.id === 'infoPopup') closePopup();
+    }
+
+    function copyPopupMainValue() {
+      if (popupCopyValue) copyText(popupCopyValue);
     }
 
     function switchSubTab(el) {
